@@ -1,4 +1,8 @@
-*{box-sizing:border-box}html{scroll-behavior:smooth}
+*{
+  box-sizing:border-box
+}
+html{scroll-behavior:smooth
+    }
 body{margin:0;background:#BC8F8F;color:#fff5f7;font-family:Poppins, sans-serif;overflow-x:hidden}body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:#BC8F8F}
 .ambient{position:fixed;inset:0;pointer-events:none;opacity:.14;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:55px 55px;z-index:-1}
 .nav{height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 7%;position:absolute;top:0;width:100%;z-index:5;border-bottom:1px solid #ffffff12}
