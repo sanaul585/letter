@@ -54,3 +54,50 @@ body{margin:0;background:#BC8F8F;color:#fff5f7;font-family:Poppins, sans-serif;o
 .nav-links.open{display:flex}.music-btn{padding:9px 12px}.music-btn span{display:none}.section{padding:85px 6%}.hero{padding-top:120px}.orbit{width:380px;height:380px}.orbit-two{width:500px;height:500px}.h1{left:5%}.h2{right:5%}.reason-grid{grid-template-columns:repeat(2,1fr)}
 .gallery{grid-template-columns:1fr 1fr}.photo-card{min-height:210px}.intro-card{padding:38px 7%}}@media(max-width:480px){.hero h1{font-size:65px}.hero .urdu{font-size:14px}.hero-sub{font-size:12px}.reason-grid{gap:10px}.reason{padding:20px 15px;min-height:180px}.reason b{font-size:15px}
 .reason p{font-size:11px}.gallery{grid-template-columns:1fr}.photo-card{min-height:230px}.letter{padding:35px 7%}.large{font-size:16px}.section-heading h2{font-size:44px}.surprise-message{padding:25px 18px}}
+
+
+.glass {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(135deg, #ffffff12, #ffffff05);
+    border: 2.5px solid transparent;
+    border-radius: 20px;
+    backdrop-filter: blur(12px);
+    box-shadow: 10px 0px 70px white;
+}
+
+.glass::before {
+    content: "";
+    position: absolute;
+    inset: -2.5px;
+    border-radius: inherit;
+    padding: 2.5px;
+
+    background: conic-gradient(
+        from 0deg,
+        #ff0055,
+        #ffcc00,
+        #00ff99,
+        #00ccff,
+        #9900ff,
+        #ff0055
+    );
+
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+
+    pointer-events: none;
+    z-index: -1;
+
+    animation: glassBorderRotate 4s linear infinite;
+}
+
+@keyframes glassBorderRotate {
+    to {
+        transform: rotate(360deg);
+    }
+}
