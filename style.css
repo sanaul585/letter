@@ -32,7 +32,7 @@ body{margin:0;background:#BC8F8F;color:#fff5f7;font-family:Poppins, sans-serif;o
 .reason span{font:italic 24px "Cormorant Garamond";color:#e98eaa;display:block;margin-bottom:20px}
 .reason b{font:600 17px "Cormorant Garamond";letter-spacing:1px}.reason p{font:13px "Noto Nastaliq Urdu";color:#dcbfca;line-height:2.1}
 .letter-section{background:linear-gradient(180deg,transparent,#3b1c3033,transparent)}.letter{max-width:760px;margin:auto;padding:45px 8%;border-radius:5px;color:#f7e7ed;line-height:2}
-.letter-top{text-align:center;color:#e99ab6;font-size:9px;letter-spacing:3px}.letter h3{font:500 27px "Noto Nastaliq Urdu";text-align:right;color:#ffb4ca;margin:35px 0 18px}
+.letter-top{text-align:center;color:#e99ab6;font-size:11px;letter-spacing:3px}.letter h3{font:500 27px "Noto Nastaliq Urdu";text-align:right;color:#ffb4ca;margin:35px 0 18px}
 .letter-urdu{font-size:16px;text-align:right;margin:20px 0}.letter p:not(.letter-urdu){font-size:13px;color:#dfcbd3}.letter-end{margin-top:35px!important}
 .letter-end strong{font:500 25px "Great Vibes";color:#ffabc5}.letter-end span{color:#ff7fa8}.muted{font-size:12px;color:#bda6b1}
 .gallery{max-width:950px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
