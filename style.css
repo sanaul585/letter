@@ -184,10 +184,10 @@ body {
 }
 
 .nav-icons a:hover {
-    background: #ff4d94;
+    background: #008B8B;
     color: white;
     transform: translateY(-7px) rotate(10deg);
-    box-shadow: 0 0 20px #ff4d94;
+    box-shadow: 0 0 20px white;
 }
 
 @media(max-width: 700px) {
@@ -205,7 +205,7 @@ body {
 .nav-icons a i {
     display: inline-block !important;
     font-family: "Font Awesome 6 Free";
-    font-weight: 900;
+    font-weight: 700;
     font-size: 20px;
     color: white;
 }
