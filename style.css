@@ -137,7 +137,6 @@ body {
     align-items: center;
     flex-wrap: wrap;
     gap: 15px;
-
     background: #008B8B
     );
 
@@ -146,7 +145,7 @@ body {
 }
 
 .logo {
-    font-size: 21px;
+    font-size: 17px;
     font-weight: 600;
     color: white;
 }
