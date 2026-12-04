@@ -202,3 +202,48 @@ body {
     color: white;
 }
 
+
+
+
+
+/* GOLD NAVBAR THEME */
+.romantic-navbar {
+    background: linear-gradient(
+        120deg,
+        #1a1010,
+        #3b2508,
+        #1a1010
+    );
+
+    border-bottom: 2px solid #D4AF37;
+
+    box-shadow: 0 5px 25px rgba(212, 175, 55, 0.35);
+}
+
+/* Logo Gold */
+.romantic-navbar .logo {
+    color: #FFD700;
+}
+
+/* Navbar Icons */
+.nav-icons a {
+    color: #FFD700;
+    border: 1px solid #D4AF37;
+    background: rgba(212, 175, 55, 0.08);
+}
+
+.nav-icons a i {
+    color: #FFD700 !important;
+}
+
+/* Hover Effect */
+.nav-icons a:hover {
+    background: linear-gradient(135deg, #FFD700, #B8860B);
+    color: #1a1010;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.7);
+    transform: translateY(-5px);
+}
+
+.nav-icons a:hover i {
+    color: #1a1010 !important;
+}
