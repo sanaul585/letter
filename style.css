@@ -167,14 +167,11 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-
     color: white;
     text-decoration: none;
     font-size: 19px;
-
-    border: 1px solid #ff9acb;
+    border: 1px solid white;
     border-radius: 50%;
-
     transition: 0.4s;
 }
 
