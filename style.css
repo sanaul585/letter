@@ -138,15 +138,11 @@ body {
     flex-wrap: wrap;
     gap: 15px;
 
-    background: linear-gradient(
-        120deg,
-        #2b102c,
-        #6d174d,
-        #31112e
+    background: #008B8B
     );
 
-    border-bottom: 2px solid #ff91c8;
-    box-shadow: 0 5px 25px #d6338460;
+    border-bottom: 2px solid white;
+    box-shadow: 0 5px 25px white;
 }
 
 .logo {
