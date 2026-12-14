@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#91b58a">
+<title>Sanaul ❤️ Mobasshera — Love Block Puzzle</title>
+<style>
+:root{--bg:#91b58a;--board:#25352b;--line:rgba(8,25,15,.35);--pink:#f58bb6;--blue:#8cc9ed;--mint:#a9d8b8;--cream:#f2e6d8}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff}
+body{background:radial-gradient(circle at 50% 10%,#b6d3ad 0,#91b58a 48%,#789e75 100%);display:flex;justify-content:center;touch-action:pan-y}
+.app{width:min(100%,520px);min-height:100dvh;padding:14px 16px 22px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:900;letter-spacing:.3px;text-shadow:0 2px 3px #466b48;font-size:clamp(16px,4vw,21px)}
+.brand span{color:#ffe7f0}.iconbtn{border:0;border-radius:14px;background:#ffffff38;color:#fff;font-size:22px;padding:8px 12px;box-shadow:0 4px 12px #355d3d44}
+.stats{display:flex;justify-content:center;align-items:center;gap:12px;margin:2px 0}
+.scorebox{background:#243b2cbb;border:1px solid #ffffff3d;border-radius:16px;padding:6px 17px;text-align:center;min-width:110px;box-shadow:0 5px 15px #375b3d55}
+.scorebox small{display:block;font-size:10px;letter-spacing:1.4px;opacity:.8}.scorebox strong{font-size:25px}
+.heart{font-size:35px;filter:drop-shadow(0 4px 5px #e84b91aa);animation:pulse 1.7s infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.subtitle{text-align:center;font-size:12px;opacity:.9;margin-top:-8px}
+.board-wrap{background:#18291f;border:3px solid #536d53;border-radius:10px;padding:5px;box-shadow:0 9px 22px #24442b70,inset 0 1px 5px #0008}
+.board{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;aspect-ratio:1}
+.cell{min-width:0;aspect-ratio:1;border-radius:3px;background:#293a2e;border:1px solid #17251c;position:relative;overflow:hidden}
+.cell.filled{border:2px solid #ffffff78;box-shadow:inset 2px 2px 4px #ffffff80,inset -3px -4px 5px #0003}
+.cell.filled::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#ffffff45,transparent 48%,#00000012);pointer-events:none}
+.cell img{width:100%;height:100%;object-fit:cover;display:block}
+.cell.clearing{animation:clear .35s ease forwards}
+@keyframes clear{to{transform:scale(.1) rotate(25deg);opacity:0}}
+.pieces-title{text-align:center;font-size:13px;font-weight:700;letter-spacing:.5px;margin:2px 0 -4px}
+.pieces{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;min-height:112px;align-items:center}
+.piece-slot{height:112px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:#ffffff16;border:1px solid #ffffff28;position:relative}
+.piece{display:grid;gap:3px;touch-action:none;cursor:grab;user-select:none;filter:drop-shadow(2px 4px 2px #34543c55);padding:4px}
+.piece-cell{width:clamp(21px,6vw,31px);aspect-ratio:1;border-radius:4px;border:1px solid #ffffffa0;box-shadow:inset 2px 2px 4px #ffffffa0,inset -3px -4px 5px #0002;overflow:hidden;background:#fff}
+.piece-cell img{width:100%;height:100%;object-fit:cover}
+.piece.used{opacity:.18;pointer-events:none}
+.hint{text-align:center;font-size:11px;opacity:.85;min-height:16px}
+.bottom{display:flex;justify-content:center;gap:10px;margin-top:auto}
+.action{border:0;border-radius:999px;padding:11px 19px;font-weight:800;color:#35513a;background:#fff;box-shadow:0 4px 10px #33563d55}
+.action.primary{background:linear-gradient(135deg,#ffb3d0,#f57eae);color:#642442}
+.overlay{position:fixed;inset:0;background:#102017c9;display:none;align-items:center;justify-content:center;padding:22px;z-index:5}
+.overlay.show{display:flex}.dialog{width:min(100%,360px);background:#fdf5f8;color:#49333e;border-radius:24px;padding:25px;text-align:center;box-shadow:0 20px 60px #0006}
+.dialog h2{margin:0 0 8px;color:#c3487d}.dialog p{font-size:14px;line-height:1.5}
+.settings{display:none;text-align:center;background:#ffffffdc;color:#344b38;padding:12px;border-radius:14px;font-size:13px}
+.settings.show{display:block}
+@media(min-height:850px){.app{padding-top:22px;gap:16px}.pieces{min-height:130px}.piece-slot{height:125px}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div class="brand">SANAUL <span>❤️</span> MOBASSHERA</div>
+    <button class="iconbtn" id="settingsBtn" aria-label="Settings">⚙</button>
+  </header>
+  <section class="stats">
+    <div class="scorebox"><small>BEST SCORE</small><strong id="best">0</strong></div>
+    <div class="heart">💗</div>
+    <div class="scorebox"><small>YOUR SCORE</small><strong id="score">0</strong></div>
+  </section>
+  <div class="subtitle">Two Hearts • One Beautiful Game</div>
+  <div class="board-wrap"><div class="board" id="board" aria-label="Puzzle board"></div></div>
+  <div class="pieces-title">CHOOSE YOUR LOVE BRICKS</div>
+  <div class="pieces" id="pieces"></div>
+  <div class="hint" id="hint">Drag a brick onto the board to play.</div>
+  <section class="settings" id="settings">
+    <label><input type="checkbox" id="sound" checked> Sound effects</label>
+    &nbsp; <label><input type="checkbox" id="vibrate" checked> Vibration</label>
+  </section>
+  <footer class="bottom">
+    <button class="action" id="restart">↻ Restart</button>
+    <button class="action primary" id="newGame">New Game ♥</button>
+  </footer>
+</main>
+<div class="overlay" id="overlay">
+  <div class="dialog">
+    <div style="font-size:48px">💞</div>
+    <h2 id="dialogTitle">Game Over</h2>
+    <p id="dialogText">Your love score is waiting for another round.</p>
+    <button class="action primary" id="playAgain">Play Again</button>
+  </div>
+</div>
+<script>
+const SIZE=8, boardEl=document.getElementById('board'), piecesEl=document.getElementById('pieces');
+const scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),hintEl=document.getElementById('hint');
+const imgs=['assets/sanaul.png','assets/mobasshera.jpg'];
+const colors=['#f18ab5','#8fc9ec','#a8d9b8','#f0dfc9'];
+const shapes=[
+ [[0,0],[1,0],[2,0],[3,0],[4,0]],
+ [[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]],
+ [[0,0],[0,1],[1,0],[1,1]],
+ [[0,0],[1,0],[2,0]],
+ [[0,0],[0,1],[0,2],[1,2]],
+ [[0,0],[1,0],[1,1],[2,1]],
+ [[0,0],[1,0],[2,0],[2,1]],
+ [[0,0],[0,1],[1,1],[1,2]]
+];
+let grid=[],score=0,best=Number(localStorage.getItem('lovePuzzleBest')||0),pieces=[],drag=null;
+bestEl.textContent=best;
+function initBoard(){grid=Array.from({length:SIZE},()=>Array(SIZE).fill(null));boardEl.innerHTML='';
+ for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){let cell=document.createElement('div');cell.className='cell';cell.dataset.r=r;cell.dataset.c=c;boardEl.appendChild(cell)}renderBoard()}
+function renderBoard(){[...boardEl.children].forEach(el=>{let v=grid[+el.dataset.r][+el.dataset.c];el.className='cell'+(v?' filled':'');el.innerHTML='';if(v){let im=document.createElement('img');im.src=v.img;im.alt='Photo block';el.appendChild(im);el.style.background=v.color}else el.style.background=''})}
+function randPiece(){let shape=shapes[Math.floor(Math.random()*shapes.length)];let color=colors[Math.floor(Math.random()*colors.length)];return {shape:shape.map(p=>[...p]),color,img:imgs[Math.floor(Math.random()*imgs.length)],used:false}}
+function makePieces(){pieces=[randPiece(),randPiece(),randPiece()];renderPieces()}
+function renderPieces(){piecesEl.innerHTML='';pieces.forEach((p,i)=>{let slot=document.createElement('div');slot.className='piece-slot';let el=document.createElement('div');el.className='piece'+(p.used?' used':'');let maxX=Math.max(...p.shape.map(x=>x[0]))+1,maxY=Math.max(...p.shape.map(x=>x[1]))+1;el.style.gridTemplateColumns=`repeat(${maxY},var(--tile))`;el.style.setProperty('--tile','clamp(21px,6vw,31px)');
+ for(let y=0;y<maxY;y++)for(let x=0;x<maxX;x++){let part=document.createElement('div');part.className='piece-cell';let has=p.shape.some(([a,b])=>a===x&&b===y);if(has){part.style.background=p.color;let im=document.createElement('img');im.src=p.img;im.alt='';part.appendChild(im)}else{part.style.visibility='hidden'}el.appendChild(part)}
+ el.addEventListener('pointerdown',e=>startDrag(e,i));slot.appendChild(el);piecesEl.appendChild(slot)})}
+function canPlace(p,r,c){return p.shape.every(([x,y])=>r+x<SIZE&&c+y<SIZE&&r+x>=0&&c+y>=0&&!grid[r+x][c+y])}
+function place(p,r,c){if(!canPlace(p,r,c))return false;p.shape.forEach(([x,y])=>grid[r+x][c+y]={img:p.img,color:p.color});p.used=true;score+=p.shape.length;clearLines();updateScore();renderBoard();renderPieces();if(pieces.every(x=>x.used)){makePieces()}if(!hasAnyMove()){gameOver()}return true}
+function clearLines(){let rows=[],cols=[];for(let r=0;r<SIZE;r++)if(grid[r].every(Boolean))rows.push(r);for(let c=0;c<SIZE;c++)if(grid.every(row=>row[c]))cols.push(c);
+ if(rows.length||cols.length){let count=0;rows.forEach(r=>{for(let c=0;c<SIZE;c++){grid[r][c]=null;count++}});cols.forEach(c=>{for(let r=0;r<SIZE;r++){if(grid[r][c])count++;grid[r][c]=null}});score+=count*2;hintEl.textContent='💖 Beautiful! Love line cleared!';if(document.getElementById('vibrate').checked&&navigator.vibrate)navigator.vibrate(80);if(document.getElementById('sound').checked)beep()}}
+function updateScore(){scoreEl.textContent=score;if(score>best){best=score;bestEl.textContent=best;localStorage.setItem('lovePuzzleBest',best)}}
+function hasAnyMove(){return pieces.some(p=>!p.used&&p.shape.some(([x,y])=>{for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++)if(canPlace(p,r,c))return true;return false}))}
+function startDrag(e,i){if(pieces[i].used)return;e.preventDefault();drag={i};e.currentTarget.setPointerCapture(e.pointerId);document.addEventListener('pointerup',endDrag,{once:true});hintEl.textContent='Release over the board to place your brick.'}
+function endDrag(e){if(!drag)return;let el=document.elementFromPoint(e.clientX,e.clientY);let cell=el&&el.closest('.cell');if(cell){let r=+cell.dataset.r,c=+cell.dataset.c;place(pieces[drag.i],r,c)}else hintEl.textContent='Try placing your brick on the board.';drag=null}
+function beep(){try{let ctx=new(window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=660;g.gain.value=.035;o.start();o.stop(ctx.currentTime+.09)}catch(e){}}
+function gameOver(){document.getElementById('dialogTitle').textContent='Game Over 💗';document.getElementById('dialogText').textContent=`Your score: ${score}. Every little block holds a lovely memory!`;document.getElementById('overlay').classList.add('show')}
+function newGame(){score=0;updateScore();hintEl.textContent='Drag a brick onto the board to play.';document.getElementById('overlay').classList.remove('show');initBoard();makePieces()}
+document.getElementById('restart').onclick=newGame;document.getElementById('newGame').onclick=newGame;document.getElementById('playAgain').onclick=newGame;
+document.getElementById('settingsBtn').onclick=()=>document.getElementById('settings').classList.toggle('show');
+newGame();
+</script>
+</body></html>
