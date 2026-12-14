@@ -113,11 +113,11 @@ let grid=[],score=0,best=Number(localStorage.getItem('lovePuzzleBest')||0),piece
 bestEl.textContent=best;
 function initBoard(){grid=Array.from({length:SIZE},()=>Array(SIZE).fill(null));boardEl.innerHTML='';
  for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){let cell=document.createElement('div');cell.className='cell';cell.dataset.r=r;cell.dataset.c=c;boardEl.appendChild(cell)}renderBoard()}
-function renderBoard(){[...boardEl.children].forEach(el=>{let v=grid[+el.dataset.r][+el.dataset.c];el.className='cell'+(v?' filled':'');el.innerHTML='';if(v){let im=document.createElement('img');im.src=v.img;im.alt='Photo block';el.appendChild(im);el.style.background=v.color}else el.style.background=''})}
+function renderBoard(){[...boardEl.children].forEach(el=>{let v=grid[+el.dataset.r][+el.dataset.c];el.className='cell'+(v?' filled':'');el.innerHTML='';el.style.background=v?v.color:''})}
 function randPiece(){let shape=shapes[Math.floor(Math.random()*shapes.length)];let color=colors[Math.floor(Math.random()*colors.length)];return {shape:shape.map(p=>[...p]),color,img:imgs[Math.floor(Math.random()*imgs.length)],used:false}}
 function makePieces(){pieces=[randPiece(),randPiece(),randPiece()];renderPieces()}
 function renderPieces(){piecesEl.innerHTML='';pieces.forEach((p,i)=>{let slot=document.createElement('div');slot.className='piece-slot';let el=document.createElement('div');el.className='piece'+(p.used?' used':'');let maxX=Math.max(...p.shape.map(x=>x[0]))+1,maxY=Math.max(...p.shape.map(x=>x[1]))+1;el.style.gridTemplateColumns=`repeat(${maxY},var(--tile))`;el.style.setProperty('--tile','clamp(21px,6vw,31px)');
- for(let x=0;x<maxX;x++)for(let y=0;y<maxY;y++){let part=document.createElement('div');part.className='piece-cell';let has=p.shape.some(([a,b])=>a===x&&b===y);if(has){part.style.background=p.color;let im=document.createElement('img');im.src=p.img;im.alt='';part.appendChild(im)}else{part.style.visibility='hidden'}el.appendChild(part)}
+ for(let x=0;x<maxX;x++)for(let y=0;y<maxY;y++){let part=document.createElement('div');part.className='piece-cell';let has=p.shape.some(([a,b])=>a===x&&b===y);if(has){part.style.background=p.color}else{part.style.visibility='hidden'}el.appendChild(part)}
  el.addEventListener('pointerdown',e=>startDrag(e,i));slot.appendChild(el);piecesEl.appendChild(slot)})}
 function canPlace(p,r,c){return p.shape.every(([x,y])=>r+x<SIZE&&c+y<SIZE&&r+x>=0&&c+y>=0&&!grid[r+x][c+y])}
 function playLineBlast(clearing){
