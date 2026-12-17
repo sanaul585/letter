@@ -137,45 +137,49 @@ input{min-width:0;border:1px solid #e8b8ca;border-radius:11px;padding:11px 12px;
       b.className='box'+(winningCells.includes(i)?' win':'');
       b.type='button';b.textContent=v==='X'?'❤️':v==='O'?'💕':'';
       b.setAttribute('aria-label',`Cell ${i+1}${v?', '+v:''}`);
-      b.disabled=!!v||gameOver||(mode==='online'&&((isHost&&turn!=='X')||(!isHost&&turn!=='O')||!conn));
+      b.disabled=!!v||gameOver||(mode==='online'&&(!conn||(firstMoveDone&&((isHost&&turn!=='X')||(!isHost&&turn!=='O')))));
       b.addEventListener('click',()=>playMove(i));
       gameEl.appendChild(b);
     });
     $('scoreX').textContent=`❤️ ${names.X}: ${scores.X}`;
     $('scoreO').textContent=`💕 ${names.O}: ${scores.O}`;
-    turnText.textContent=gameOver?'Round finished':`${turn==='X'?'❤️':'💕'} ${names[turn]}'s turn`;
+    turnText.textContent=gameOver?'Round finished':!firstMoveDone&&mode==='online'?'Anyone can start first!':`${turn==='X'?'❤':'💕'} ${names[turn]}'s turn`;
+
   }
   function startRound(sync=true){
-    board=Array(size*size).fill('');turn='X';gameOver=false;winningCells=[];
+    board=Array(size*size).fill('');turn='X';firstMoveDone=false;gameOver=false;winningCells=[];
     $('result').classList.add('hide');render();
     if(sync&&mode==='online'&&isHost) sendState();
   }
-  function applyMove(i,player,fromRemote=false){
-    if(gameOver||board[i]||player!==turn)return;
-    board[i]=player;
-    const win=patternsFor(size).find(p=>p.every(k=>board[k]===player));
-    if(win){winningCells=win;gameOver=true;scores[player]++;$('msg').textContent=`🎉 ${names[player]} wins! Sending lots of love ❤️`; $('result').classList.remove('hide')}
-    else if(board.every(Boolean)){gameOver=true;$('msg').textContent='It is a draw! One more round? 💗';$('result').classList.remove('hide')}
-    else turn=player==='X'?'O':'X';
-    render();
-    if(mode==='online'&&!fromRemote&&isHost)sendState();
-    if(mode==='online'&&!fromRemote&&!isHost&&conn)conn.send({type:'move',index:i,player});
-  }
-  function playMove(i){
-    if(mode==='online'){
-      if(!conn){setStatus('Connect to an online room first.');return}
-      if((isHost&&turn!=='X')||(!isHost&&turn!=='O'))return;
-      if(isHost)applyMove(i,'X');
-      else applyMove(i,'O');
-    }else applyMove(i,turn);
-  }
-  function sendState(){
-    if(conn)conn.send({type:'state',size,board,turn,gameOver,winningCells,scores});
-  }
+function applyMove(i,player,fromRemote=false){
+  if(gameOver||board[i])return;
+  if(!firstMoveDone){turn=player;firstMoveDone=true;}
+  if(player!==turn)return;
+  board[i]=player;
+  const win=patternsFor(size).find(p=>p.every(k=>board[k]===player));
+  if(win){winningCells=win;gameOver=true;scores[player]++;$('msg').textContent=`🎉 ${names[player]} wins! Sending lots of love ❤️`; $('result').classList.remove('hide');}
+  else if(board.every(Boolean)){gameOver=true;$('msg').textContent='It is a draw! One more round? 💕';$('result').classList.remove('hide');}
+  else turn=player==='X'?'O':'X';
+  render();
+  if(mode==='online'&&!fromRemote&&isHost)sendState();
+  if(mode==='online'&&!fromRemote&&!isHost&&conn)conn.send({type:'move',index:i,player});
+}
+function playMove(i){
+  if(mode==='online'){
+    if(!conn){setStatus('Connect to an online room first.');return}
+    if(firstMoveDone&&((isHost&&turn!=='X')||(!isHost&&turn!=='O')))return;
+    if(isHost)applyMove(i,'X');
+    else applyMove(i,'O');
+  }else applyMove(i,turn);
+}
+function sendState(){
+  if(conn)conn.send({type:'state',size,board,turn,firstMoveDone,gameOver,winningCells,scores});
+}
   function receive(data){
     if(!data||typeof data!=='object')return;
     if(data.type==='move'&&isHost){
-      if(Number.isInteger(data.index)&&data.index>=0&&data.index<board.length&&data.player==='O'&&turn==='O'&&!gameOver)applyMove(data.index,'O',true),sendState();
+if(Number.isInteger(data.index)&&data.index>=0&&data.index<board.length&&data.player==='O'&&(!firstMoveDone||turn==='O')&&!gameOver)applyMove(data.index,'O',true);
+
     }else if(data.type==='state'&&!isHost){
       if([3,4,5].includes(data.size)&&Array.isArray(data.board)&&data.board.length===data.size*data.size){
         size=data.size;board=data.board;turn=data.turn;gameOver=!!data.gameOver;winningCells=data.winningCells||[];scores=data.scores||scores;
