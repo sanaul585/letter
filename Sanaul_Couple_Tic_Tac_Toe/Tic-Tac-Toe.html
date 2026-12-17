@@ -203,6 +203,7 @@ input{min-width:0;border:1px solid #e8b8ca;border-radius:11px;padding:11px 12px;
       $('sendBtn').disabled=false;
       setStatus(`Connected! Room ${roomCode} is ready ❤️`);
       $('roleText').textContent=isHost?'You are ❤️ Sanaul (X). Your partner plays 💕 (O).':'You are 💕 Mobashshera (O). Your partner plays ❤️ (X).';
+      render();
       if(isHost){sendState();c.send({type:'hello',name:'Mobashshera'})}
       else c.send({type:'hello',name:'Sanaul'});
     });
