@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanaul Islam | Couple Tic Tac Toe</title>
+<!-- PeerJS provides browser-to-browser online rooms and chat. Internet is required for online mode. -->
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--pink:#ff5f9e;--pink2:#ffb4d0;--ink:#252033;--blue:#87cefa}
+body{min-height:100vh;padding:18px 14px 34px;text-align:center;font-family:Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 15% 10%,#fff1f7,transparent 35%),linear-gradient(135deg,#fff8fb,#f4f8ff)}
+main{width:min(100%,760px);margin:auto}
+.back-btn{display:inline-block;margin:4px auto 16px;color:#e43f7d;border:1px solid #f4b4cd;padding:11px 16px;border-radius:15px;text-decoration:none;font-weight:bold;font-size:14px;background:#fff}
+h1{font-size:clamp(24px,5vw,36px);letter-spacing:2px;margin:4px 0 6px}
+.subtitle{color:#806b7a;margin-bottom:18px;font-size:14px}
+.panel{background:#ffffffd9;border:1px solid #ffd1e2;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 8px 24px #d96b9818}
+.controls{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;align-items:center}
+button,input,select{font:inherit}
+.action,.mode-btn{border:0;border-radius:12px;padding:11px 15px;cursor:pointer;font-weight:700}
+.action{background:#252033;color:#fff}
+.action.pink,.mode-btn.active{background:var(--pink);color:white}
+.action.light,.mode-btn{background:#fff0f6;color:#a62d60;border:1px solid #ffc4da}
+button:disabled{opacity:.5;cursor:not-allowed}
+input{min-width:0;border:1px solid #e8b8ca;border-radius:11px;padding:11px 12px;background:#fff;max-width:100%}
+.status{font-weight:700;color:#a62d60;min-height:22px;margin-top:10px}
+.score{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;font-weight:bold;margin:10px 0}
+.score span{background:#fff0f6;padding:9px 14px;border-radius:12px}
+.game-wrap{width:min(100%,520px);margin:16px auto}
+.game{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:100%;aspect-ratio:1}
+.box{border:0;border-radius:15px;background:var(--blue);color:#c2185b;font-size:clamp(30px,9vw,64px);font-weight:800;display:grid;place-items:center;min-width:0;min-height:0;cursor:pointer;box-shadow:inset 0 -3px 0 #0000000d;transition:transform .12s,background .12s}
+.box:hover:not(:disabled){background:#ffe18a;transform:scale(.98)}
+.box:disabled{cursor:default;opacity:1}
+.box.win{background:#ffc4da;outline:3px solid var(--pink)}
+.msg-container{padding:12px 8px}
+#msg{font-size:clamp(20px,5vw,30px);font-weight:bold;color:#c2185b;margin-bottom:10px}
+.hide{display:none!important}
+.section-title{font-size:17px;margin-bottom:12px}
+.chat-log{height:180px;overflow:auto;text-align:left;background:#fff8fb;border:1px solid #f4c6d8;border-radius:12px;padding:10px;margin:10px 0}
+.chat-line{padding:6px 8px;margin:5px 0;border-radius:9px;background:#fff;overflow-wrap:anywhere}
+.chat-line strong{color:#bd3470}
+.chat-form{display:flex;gap:8px}
+.chat-form input{flex:1;width:100%}
+.small{font-size:12px;color:#806b7a;line-height:1.5;margin-top:8px}
+@media(max-width:480px){body{padding:10px 10px 24px}.panel{padding:12px;border-radius:16px}.game-wrap{width:min(100%,calc(100vw - 38px))}.box{border-radius:11px}.action,.mode-btn{padding:10px 12px;font-size:14px}.chat-form{flex-direction:column}.chat-form .action{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<a href="../index.html#work" class="back-btn">⬅ Back to Portfolio</a>
+<h1>SANAUL ISLAM</h1>
+<p class="subtitle">A little game, a little love ❤️</p>
+
+<section class="panel">
+  <div class="section-title">Choose your board</div>
+  <div class="controls" id="sizeControls">
+    <button class="mode-btn active" data-size="3">3 × 3</button>
+    <button class="mode-btn" data-size="4">4 × 4</button>
+    <button class="mode-btn" data-size="5">5 × 5</button>
+  </div>
+  <p class="small">Make a complete line of 3, 4 or 5 symbols respectively to win.</p>
+</section>
+
+<section class="panel">
+  <div class="section-title">Play together</div>
+  <div class="controls">
+    <button class="action pink" id="localBtn">Local 2 Players</button>
+    <button class="action" id="createBtn">Create Online Room</button>
+  </div>
+  <div class="controls" style="margin-top:10px">
+    <input id="roomInput" maxlength="8" placeholder="Enter room code" aria-label="Room code">
+    <button class="action light" id="joinBtn">Join Room</button>
+    <button class="action light" id="copyBtn" disabled>Copy Code</button>
+  </div>
+  <div class="status" id="status" role="status">Choose a mode and start playing.</div>
+  <p class="small" id="roleText">Local mode: take turns on the same device.</p>
+</section>
+
+<div class="score">
+  <span id="scoreX">❤️ Sanaul: 0</span>
+  <span id="scoreO">💕 Mobashshera: 0</span>
+</div>
+<section class="panel">
+  <div class="msg-container hide" id="result">
+    <p id="msg">Winner!</p>
+    <button class="action pink" id="newRoundBtn">Play Again</button>
+  </div>
+  <div class="game-wrap"><div class="game" id="game" aria-label="Tic Tac Toe board"></div></div>
+  <div class="controls">
+    <button class="action" id="restartBtn">↻ Restart Round</button>
+    <button class="action light" id="resetScoreBtn">Reset Score</button>
+  </div>
+  <p class="small" id="turnText">❤️ Sanaul's turn</p>
+</section>
+
+<section class="panel" id="chatPanel">
+  <div class="section-title">💬 Couple Chat</div>
+  <div class="chat-log" id="chatLog" aria-live="polite">
+    <div class="chat-line"><strong>Game:</strong> Online room mein connect hone ke baad yahan messages bhej sakte hain. ❤️</div>
+  </div>
+  <form class="chat-form" id="chatForm">
+    <input id="chatInput" maxlength="300" placeholder="Write a sweet message..." autocomplete="off">
+    <button class="action pink" type="submit" id="sendBtn" disabled>Send 💗</button>
+  </form>
+  <p class="small">Chat is available after both players connect to the same online room. Local mode messages are not shared.</p>
+</section>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const gameEl=$('game'), statusEl=$('status'), turnText=$('turnText');
+  let size=3, board=[], turn='X', gameOver=false, mode='local', peer=null, conn=null;
+  let isHost=false, roomCode='', scores={X:0,O:0}, winningCells=[];
+  const names={X:'Sanaul',O:'Mobashshera'};
+  const patternsFor=(n)=>{
+    const patterns=[];
+    for(let r=0;r<n;r++) for(let c=0;c<n;c++){
+      for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){
+        const cells=[];
+        for(let k=0;k<n;k++){
+          const rr=r+dr*k,cc=c+dc*k;
+          if(rr<0||rr>=n||cc<0||cc>=n){cells.length=0;break}
+          cells.push(rr*n+cc);
+        }
+        if(cells.length===n) patterns.push(cells);
+      }
+    }
+    return patterns;
+  };
+  function setStatus(s){statusEl.textContent=s}
+  function render(){
+    gameEl.style.gridTemplateColumns=`repeat(${size},minmax(0,1fr))`;
+    gameEl.innerHTML='';
+    board.forEach((v,i)=>{
+      const b=document.createElement('button');
+      b.className='box'+(winningCells.includes(i)?' win':'');
+      b.type='button';b.textContent=v==='X'?'❤️':v==='O'?'💕':'';
+      b.setAttribute('aria-label',`Cell ${i+1}${v?', '+v:''}`);
+      b.disabled=!!v||gameOver||(mode==='online'&&((isHost&&turn!=='X')||(!isHost&&turn!=='O')||!conn));
+      b.addEventListener('click',()=>playMove(i));
+      gameEl.appendChild(b);
+    });
+    $('scoreX').textContent=`❤️ ${names.X}: ${scores.X}`;
+    $('scoreO').textContent=`💕 ${names.O}: ${scores.O}`;
+    turnText.textContent=gameOver?'Round finished':`${turn==='X'?'❤️':'💕'} ${names[turn]}'s turn`;
+  }
+  function startRound(sync=true){
+    board=Array(size*size).fill('');turn='X';gameOver=false;winningCells=[];
+    $('result').classList.add('hide');render();
+    if(sync&&mode==='online'&&isHost) sendState();
+  }
+  function applyMove(i,player,fromRemote=false){
+    if(gameOver||board[i]||player!==turn)return;
+    board[i]=player;
+    const win=patternsFor(size).find(p=>p.every(k=>board[k]===player));
+    if(win){winningCells=win;gameOver=true;scores[player]++;$('msg').textContent=`🎉 ${names[player]} wins! Sending lots of love ❤️`; $('result').classList.remove('hide')}
+    else if(board.every(Boolean)){gameOver=true;$('msg').textContent='It is a draw! One more round? 💗';$('result').classList.remove('hide')}
+    else turn=player==='X'?'O':'X';
+    render();
+    if(mode==='online'&&!fromRemote&&isHost)sendState();
+    if(mode==='online'&&!fromRemote&&!isHost&&conn)conn.send({type:'move',index:i,player});
+  }
+  function playMove(i){
+    if(mode==='online'){
+      if(!conn){setStatus('Connect to an online room first.');return}
+      if((isHost&&turn!=='X')||(!isHost&&turn!=='O'))return;
+      if(isHost)applyMove(i,'X');
+      else applyMove(i,'O');
+    }else applyMove(i,turn);
+  }
+  function sendState(){
+    if(conn)conn.send({type:'state',size,board,turn,gameOver,winningCells,scores});
+  }
+  function receive(data){
+    if(!data||typeof data!=='object')return;
+    if(data.type==='move'&&isHost){
+      if(Number.isInteger(data.index)&&data.index>=0&&data.index<board.length&&data.player==='O'&&turn==='O'&&!gameOver)applyMove(data.index,'O',true),sendState();
+    }else if(data.type==='state'&&!isHost){
+      if([3,4,5].includes(data.size)&&Array.isArray(data.board)&&data.board.length===data.size*data.size){
+        size=data.size;board=data.board;turn=data.turn;gameOver=!!data.gameOver;winningCells=data.winningCells||[];scores=data.scores||scores;
+        if(gameOver){$('msg').textContent=board.some(Boolean)&&winningCells.length?`🎉 ${names[turn==='X'?'O':'X']} wins! ❤️`:'It is a draw! 💗';$('result').classList.remove('hide')}else $('result').classList.add('hide');
+        syncSizeButtons();render();
+      }
+    }else if(data.type==='chat')addChat(data.name,data.message);
+    else if(data.type==='hello'){setStatus(`${data.name||'Your partner'} joined room ${roomCode} ❤️`);if(isHost)sendState()}
+    else if(data.type==='restart'&&isHost===false){startRound(false)}
+    else if(data.type==='scoreReset'&&isHost===false){scores={X:0,O:0};render()}
+  }
+  function syncSizeButtons(){document.querySelectorAll('[data-size]').forEach(b=>b.classList.toggle('active',Number(b.dataset.size)===size))}
+  document.querySelectorAll('[data-size]').forEach(b=>b.addEventListener('click',()=>{
+    if(mode==='online'&&!isHost){setStatus('Only the room creator can change the board size.');return}
+    size=Number(b.dataset.size);syncSizeButtons();startRound();
+  }));
+  function closeConnection(){
+    if(conn){try{conn.close()}catch(e){}conn=null}
+    if(peer){try{peer.destroy()}catch(e){}peer=null}
+    $('copyBtn').disabled=true;$('sendBtn').disabled=true;
+  }
+  function setupConnection(c){
+    conn=c;
+    c.on('open',()=>{
+      $('sendBtn').disabled=false;
+      setStatus(`Connected! Room ${roomCode} is ready ❤️`);
+      $('roleText').textContent=isHost?'You are ❤️ Sanaul (X). Your partner plays 💕 (O).':'You are 💕 Mobashshera (O). Your partner plays ❤️ (X).';
+      if(isHost){sendState();c.send({type:'hello',name:'Mobashshera'})}
+      else c.send({type:'hello',name:'Sanaul'});
+    });
+    c.on('data',receive);
+    c.on('close',()=>{setStatus('Partner disconnected. You can reconnect using the room code.');$('sendBtn').disabled=true;conn=null;render()});
+    c.on('error',e=>setStatus('Connection issue: '+(e.message||'please try again')));
+  }
+  function makePeer(id){
+    return new Promise((resolve,reject)=>{
+      const p=new Peer(id);
+      peer=p;p.on('open',resolve);p.on('error',reject);
+    });
+  }
+  $('createBtn').addEventListener('click',async()=>{
+    closeConnection();mode='online';isHost=true;roomCode=Math.random().toString(36).slice(2,8).toUpperCase();
+    setStatus('Creating your private room…');
+    try{
+      await makePeer('sanaul-couple-'+roomCode.toLowerCase());
+      peer.on('connection',c=>{if(conn){c.close();return}setupConnection(c)});
+      $('roomInput').value=roomCode;$('copyBtn').disabled=false;
+      $('roleText').textContent='Share this room code with Mobashshera. You play ❤️ (X).';
+      startRound(false);setStatus(`Room created: ${roomCode}. Send this code to Mobashshera.`);
+      render();
+    }catch(e){setStatus('Could not create room. Please refresh and try again.');closeConnection()}
+  });
+  $('joinBtn').addEventListener('click',async()=>{
+    const code=$('roomInput').value.trim().toUpperCase();
+    if(!/^[A-Z0-9]{6}$/.test(code)){setStatus('Please enter the 6-character room code.');return}
+    closeConnection();mode='online';isHost=false;roomCode=code;setStatus('Joining room…');
+    try{
+      await makePeer();
+      const c=peer.connect('sanaul-couple-'+code.toLowerCase(),{reliable:true});
+      setupConnection(c);
+      c.on('open',()=>c.send({type:'hello',name:'Mobashshera'}));
+      setTimeout(()=>{if(!conn||!conn.open)setStatus('Room not found or connection timed out. Check the code and try again.')},12000);
+    }catch(e){setStatus('Could not join room. Check the code and try again.');closeConnection()}
+  });
+  $('localBtn').addEventListener('click',()=>{closeConnection();mode='local';isHost=false;roomCode='';$('roleText').textContent='Local mode: take turns on the same device.';$('sendBtn').disabled=true;setStatus('Local two-player mode. Have fun!');startRound(false)});
+  $('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(roomCode);setStatus('Room code copied: '+roomCode)}catch(e){$('roomInput').select();setStatus('Select and copy the room code: '+roomCode)}});
+  $('restartBtn').addEventListener('click',()=>{
+    if(mode==='online'&&!isHost){setStatus('Ask the room creator to restart the round.');return}
+    startRound();
+    if(mode==='online'&&conn)conn.send({type:'restart'});
+  });
+  $('newRoundBtn').addEventListener('click',()=>{
+    if(mode==='online'&&!isHost){setStatus('Waiting for the room creator to start the next round.');return}
+    startRound();
+    if(mode==='online'&&conn)conn.send({type:'restart'});
+  });
+  $('resetScoreBtn').addEventListener('click',()=>{
+    if(mode==='online'&&!isHost){setStatus('Only the room creator can reset the score.');return}
+    scores={X:0,O:0};render();if(mode==='online'&&conn)conn.send({type:'scoreReset'});
+  });
+  function addChat(name,message){
+    const line=document.createElement('div');line.className='chat-line';
+    const strong=document.createElement('strong');strong.textContent=name+': ';
+    line.append(strong,document.createTextNode(message));$('chatLog').appendChild(line);$('chatLog').scrollTop=$('chatLog').scrollHeight;
+  }
+  $('chatForm').addEventListener('submit',e=>{
+    e.preventDefault();const message=$('chatInput').value.trim();
+    if(!message||mode!=='online'||!conn||!conn.open)return;
+    const name=isHost?'Sanaul':'Mobashshera';addChat('You',message);conn.send({type:'chat',name,message});$('chatInput').value='';
+  });
+  startRound(false);
+})();
+</script>
+</body>
+</html>
